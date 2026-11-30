@@ -752,7 +752,7 @@
     const centered = ' '.repeat(pad) + title;
     console.log(
       `%c${border}\n${centered}\n${border}`,
-      'color: #030240ff; font-weight: bold; font-family: monospace;'
+      'color: #006c6aff; font-weight: bold; font-family: monospace;'
     );
   }
 
