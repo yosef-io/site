@@ -746,7 +746,18 @@
     });
   }
 
+  function printHeader(title) {
+    const border = '='.repeat(40);
+    const pad = Math.max(0, Math.floor((border.length - title.length) / 2));
+    const centered = ' '.repeat(pad) + title;
+    console.log(
+      `%c${border}\n${centered}\n${border}`,
+      'color: #00f0ff; font-weight: bold; font-family: monospace;'
+    );
+  }
+
   function init() {
+    printHeader('DEPLOYMENT STARTED');
     applyTheme(state.themeMode);
     initKeyboard();
     initCommandPalette();
