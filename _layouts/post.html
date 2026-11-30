@@ -1,6 +1,17 @@
 ---
 layout: default
 ---
+{% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
+{% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
+{% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
+{% assign blog_posts = dated_posts | concat: undated_posts %}
+
+{% assign words = content | number_of_words %}
+{% assign auto_mins = words | divided_by: 200 %}
+{% if auto_mins < 1 %}{% assign auto_mins = 1 %}{% endif %}
+{% assign display_read_time = page.read_time | default: auto_mins | append: "" %}
+{% unless page.read_time %}{% assign display_read_time = auto_mins | append: " min read" %}{% endunless %}
+
 <article class="single-post-view" itemscope itemtype="http://schema.org/BlogPosting">
   <div class="post-navigation-bar">
     <a href="{{ '/' | relative_url }}#writing" class="back-link">
@@ -14,21 +25,27 @@ layout: default
 
   <header class="post-header">
     <div class="post-meta-row">
+      {% if page.date %}
       <time datetime="{{ page.date | date_to_xmlschema }}" class="post-date">{{ page.date | date: "%B %d, %Y" }}</time>
       <span class="meta-dot">·</span>
-      <span class="post-read-time">{{ page.read_time | default: "3 min read" }}</span>
-      {% if page.categories.size > 0 %}
-      <span class="meta-dot">·</span>
-      <span class="post-category-tag">{{ page.categories | first | capitalize }}</span>
       {% endif %}
+      <span class="post-read-time">{{ display_read_time }}</span>
     </div>
     <h1 class="post-title" itemprop="name headline">{{ page.title }}</h1>
     {% if page.excerpt %}
     <p class="post-lead">{{ page.excerpt | strip_html }}</p>
     {% endif %}
     {% if page.image %}
+      {% assign first_char = page.image | slice: 0 %}
+      {% if page.image contains '://' %}
+        {% assign hero_src = page.image %}
+      {% elsif first_char == '/' %}
+        {% assign hero_src = page.image | relative_url %}
+      {% else %}
+        {% assign hero_src = page.url | append: page.image | relative_url %}
+      {% endif %}
     <div class="post-hero-image-wrap">
-      <img src="{{ page.image | relative_url }}" alt="{{ page.title | escape }}" class="post-hero-image" />
+      <img src="{{ hero_src }}" alt="{{ page.title | escape }}" class="post-hero-image" />
     </div>
     {% endif %}
   </header>
@@ -46,19 +63,32 @@ layout: default
     </div>
     {% endif %}
 
+    {% assign prev_post = nil %}
+    {% assign next_post = nil %}
+    {% for p in blog_posts %}
+      {% if p.url == page.url %}
+        {% assign prev_idx = forloop.index0 | plus: 1 %}
+        {% assign next_idx = forloop.index0 | minus: 1 %}
+        {% if prev_idx < blog_posts.size %}{% assign prev_post = blog_posts[prev_idx] %}{% endif %}
+        {% if next_idx >= 0 %}{% assign next_post = blog_posts[next_idx] %}{% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {% if prev_post or next_post %}
     <div class="post-pagination">
-      {% if page.previous.url %}
-      <a class="pagination-link prev" href="{{ page.previous.url | relative_url }}">
+      {% if prev_post %}
+      <a class="pagination-link prev" href="{{ prev_post.url | relative_url }}">
         <span class="pagination-label">← Older</span>
-        <span class="pagination-title">{{ page.previous.title }}</span>
+        <span class="pagination-title">{{ prev_post.title }}</span>
       </a>
       {% endif %}
-      {% if page.next.url %}
-      <a class="pagination-link next" href="{{ page.next.url | relative_url }}">
+      {% if next_post %}
+      <a class="pagination-link next" href="{{ next_post.url | relative_url }}">
         <span class="pagination-label">Newer →</span>
-        <span class="pagination-title">{{ page.next.title }}</span>
+        <span class="pagination-title">{{ next_post.title }}</span>
       </a>
       {% endif %}
     </div>
+    {% endif %}
   </footer>
 </article>

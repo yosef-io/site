@@ -1,13 +1,16 @@
 ---
 layout: default
 ---
+{% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
+{% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
+{% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
+{% assign blog_posts = dated_posts | concat: undated_posts %}
+
 <!-- VIEW: HOME -->
 <section id="view-home" class="page-view active" aria-labelledby="home-title">
   <div class="hero-greeting">
     <h1 id="home-title" class="hero-title">Hello</h1>
-    <p class="hero-subtext">
-      digital space.
-    </p>
+    <p class="hero-subtext">digital space.</p>
     <button class="onboarding-refresher" onclick="window.openCommandPalette()" aria-label="Open navigation guide">
       Press <kbd class="kbd-inline">⌘K</kbd> or numbers <kbd class="kbd-inline">1</kbd>–<kbd class="kbd-inline">3</kbd> to navigate
     </button>
@@ -22,23 +25,17 @@ layout: default
     </div>
     <div class="box-content quote-card bg-surface-elevated arabic-text">
       <div class="quote-text font-bold">
-        {{ site.data.quotes[0].text }}
+        لا يترك أمر معلوم لأمر موهوم، ولا مصلحة متحققة لمصلحة متوهمة.
       </div>
-      {% if site.data.quotes[0].tag %}
-      <div class="quote-tag">{{ site.data.quotes[0].tag }}</div>
-      {% endif %}
     </div>
   </div>
-
 </section>
 
 <!-- VIEW: ABOUT -->
 <section id="view-about" class="page-view" aria-labelledby="about-title">
   <div class="hero-greeting">
     <h1 id="about-title" class="hero-title">About</h1>
-    <p class="hero-subtext">
-      Nighcall.
-    </p>
+    <p class="hero-subtext">Nighcall.</p>
   </div>
 
   <div class="about-block">
@@ -57,13 +54,11 @@ layout: default
       <span>🍉</span>
     </h3>
     <div class="timeline">
-      {% for item in site.data.experience %}
       <div class="timeline-item">
-        <div class="timeline-period">{{ item.period }}</div>
-        <div class="timeline-title">{{ item.title }}</div>
-        <div class="timeline-desc">{{ item.description }}</div>
+        <div class="timeline-period">2018 — Present</div>
+        <div class="timeline-title">Development & Cybersecurity</div>
+        <div class="timeline-desc">building and breaking</div>
       </div>
-      {% endfor %}
     </div>
   </div>
 
@@ -73,16 +68,26 @@ layout: default
       <span>Workspace & Setup</span>
     </h3>
     <div class="setup-grid">
-      {% for category in site.data.setup %}
       <div class="setup-card">
-        <h4>{{ category.category }}</h4>
+        <h4>Hardware</h4>
         <ul>
-          {% for item in category.items %}
-          <li>{{ item }}</li>
-          {% endfor %}
+          <li>Laptop</li>
         </ul>
       </div>
-      {% endfor %}
+      <div class="setup-card">
+        <h4>Software</h4>
+        <ul>
+          <li>Terminal</li>
+          <li>Code editor</li>
+          <li>Browser</li>
+        </ul>
+      </div>
+      <div class="setup-card">
+        <h4>Objects & Gear</h4>
+        <ul>
+          <li>Headphones</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -91,35 +96,32 @@ layout: default
 <section id="view-writing" class="page-view" aria-labelledby="writing-title">
   <div class="hero-greeting">
     <h1 id="writing-title" class="hero-title">Blog | Note</h1>
-    <p class="hero-subtext">
-      To be.
-    </p>
+    <p class="hero-subtext">To be.</p>
   </div>
 
-  <!-- Writing Articles Stream -->
   <div class="section-block">
     <div class="section-header">
       <h3 class="section-title">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
         <span>Notes</span>
       </h3>
-      <span class="section-count">{{ site.posts.size }} {% if site.posts.size == 1 %}post{% else %}posts{% endif %}</span>
+      <span class="section-count">{{ blog_posts.size }} {% if blog_posts.size == 1 %}post{% else %}posts{% endif %}</span>
     </div>
 
     <div class="writing-list">
-      {% for post in site.posts %}
-      <article class="writing-card" 
-               data-article-url="{{ post.url | relative_url }}" 
-               data-article-file="{{ post.path | relative_url }}"
-               data-article-title="{{ post.title | escape }}" 
-               data-article-date="{{ post.date | date: '%b %d, %Y' }}" 
-               data-article-readtime="{{ post.read_time | default: '1 min read' }}">
+      {% for post in blog_posts %}
+        {% assign words = post.content | number_of_words %}
+        {% assign mins = words | divided_by: 200 %}
+        {% if mins < 1 %}{% assign mins = 1 %}{% endif %}
+        {% assign card_read_time = post.read_time | default: "" %}
+        {% if card_read_time == "" %}{% assign card_read_time = mins | append: " min read" %}{% endif %}
+      <article class="writing-card" data-article-url="{{ post.url | relative_url }}">
         <div class="writing-meta-row">
+          {% if post.date %}
           <time datetime="{{ post.date | date_to_xmlschema }}" class="writing-date">{{ post.date | date: "%B %d, %Y" }}</time>
-          {% if post.read_time %}
           <span class="meta-dot">·</span>
-          <span class="writing-time">{{ post.read_time }}</span>
           {% endif %}
+          <span class="writing-time">{{ card_read_time }}</span>
           {% if post.tags.size > 0 %}
           <span class="meta-dot">·</span>
           <span class="writing-tag-first">#{{ post.tags | first }}</span>
@@ -129,7 +131,7 @@ layout: default
         <h3 class="writing-title">
           <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
         </h3>
-        <p class="writing-excerpt">{{ post.excerpt | strip_html | truncate: 180 }}</p>
+        <p class="writing-excerpt">{{ post.excerpt | default: post.content | strip_html | truncate: 180 }}</p>
 
         <div class="writing-card-footer">
           <div class="project-tags">

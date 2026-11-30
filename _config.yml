@@ -6,10 +6,8 @@ baseurl: ""
 
 author:
   name: Yosef
-  tagline: /dev/null
   twitter: yosef_io
   github: yosef-io
-  timezone: "Asia/Riyadh"
 
 markdown: kramdown
 kramdown:
@@ -19,22 +17,20 @@ kramdown:
     block:
       line_numbers: false
 
-permalink: /writing/:title/
-future: true
+permalink: pretty
 
 defaults:
   - scope:
-      path: ""
-      type: "posts"
+      path: "posts"
     values:
       layout: "post"
 
 exclude:
   - Gemfile
   - Gemfile.lock
+  - README.md
   - vendor
   - .bundle
-  - HOW_TO_POST.md
 
 plugins:
   - webrick

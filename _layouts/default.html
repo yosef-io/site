@@ -1,10 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  {% include head.html %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }} · {{ site.tagline }}{% endif %}</title>
+  <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}" />
+  <meta name="author" content="{{ site.author.name }}" />
+
+  <link rel="icon" type="image/x-icon" href="{{ '/favicon.ico' | relative_url }}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon.png' | relative_url }}" />
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/watermelon.svg' | relative_url }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}" />
+
+  <!-- Apply saved theme, sidebar, and custom palette before paint to prevent FOUC -->
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme-mode') || 'dark';
+      var effective = stored === 'auto'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : stored;
+      document.documentElement.setAttribute('data-theme-mode', stored);
+      if (effective === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+
+      var savedWidth = parseInt(localStorage.getItem('sidebar-width'), 10);
+      if (!isNaN(savedWidth) && savedWidth >= 180 && savedWidth <= 600) {
+        document.documentElement.style.setProperty('--sidebar-width', savedWidth + 'px');
+      }
+      if (localStorage.getItem('sidebar-hidden') === 'true' && window.innerWidth > 900) {
+        document.documentElement.classList.add('sidebar-hidden');
+      }
+
+      try {
+        var savedPalette = localStorage.getItem('mixed-color-palette');
+        if (savedPalette) {
+          var pal = JSON.parse(savedPalette);
+          for (var prop in pal) {
+            if (Object.prototype.hasOwnProperty.call(pal, prop)) {
+              document.documentElement.style.setProperty(prop, pal[prop]);
+            }
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
 </head>
 <body>
-  <!-- Floating Sidebar Reveal Button (Shown when desktop sidebar is hidden) -->
+  <!-- Floating Sidebar Reveal Button -->
   <button id="sidebar-reveal-btn" class="sidebar-reveal-btn" title="Show sidebar (Press [ or Ctrl+B)" aria-label="Show sidebar">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -15,21 +62,127 @@
     <span class="shortcut-badge">[</span>
   </button>
 
-  <!-- Watermelon Quick Action Badge (Desktop Upper Right) -->
+  <!-- Watermelon Quick Action Badge -->
   <div class="upper-right-widget">
-    <button id="watermelon-badge-btn" class="watermelon-badge" title="Watermelon · Yosef.io" aria-label="Watermelon badge">
-      {% include watermelon_icon.html %}
+    <button id="watermelon-badge-btn" class="watermelon-badge" title="Watermelon · {{ site.title }}" aria-label="Watermelon badge">
+      {% include watermelon.html %}
     </button>
   </div>
 
   <!-- Mobile Top Bar -->
-  {% include header.html %}
+  <header class="mobile-top-bar">
+    <a href="{{ '/' | relative_url }}#home" class="sidebar-brand" style="margin-bottom: 0;">
+      <div class="brand-logo-watermelon">{% include watermelon.html %}</div>
+      <div class="brand-info">
+        <span class="brand-name">{{ site.title }}</span>
+        <span class="brand-tagline">{{ site.tagline }}</span>
+      </div>
+    </a>
+    <button id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Toggle navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </header>
 
   <div class="app-container">
-    <!-- Main Sticky Sidebar -->
-    {% include sidebar.html %}
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-resizer" id="sidebar-resizer" title="Drag to adjust sidebar width · Double-click to reset" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
 
-    <!-- Main Content Stage -->
+      <div class="sidebar-top">
+        <div class="sidebar-header">
+          <a href="{{ '/' | relative_url }}#home" class="sidebar-brand" data-view="home">
+            <div class="brand-logo-watermelon">{% include watermelon.html %}</div>
+            <div class="brand-info">
+              <span class="brand-name">{{ site.title }}</span>
+              <span class="brand-tagline">{{ site.tagline }}</span>
+            </div>
+          </a>
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-collapse-btn" title="Hide sidebar ([)" aria-label="Hide sidebar">
+            <svg class="sidebar-toggle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="15 9 12 12 15 15"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="nav-group" aria-label="Main Navigation">
+          <ul class="nav-list">
+            <li>
+              <a href="{{ '/' | relative_url }}#home" class="nav-item {% if page.layout != 'post' %}active{% endif %}" data-view="home">
+                <div class="nav-link-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                  <span>Home</span>
+                </div>
+                <span class="shortcut-badge">1</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ '/' | relative_url }}#about" class="nav-item" data-view="about">
+                <div class="nav-link-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  <span>About</span>
+                </div>
+                <span class="shortcut-badge">2</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ '/' | relative_url }}#writing" class="nav-item {% if page.layout == 'post' %}active{% endif %}" data-view="writing">
+                <div class="nav-link-left">
+                  <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  <span>Writing</span>
+                </div>
+                <span class="shortcut-badge">3</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        {% if site.author.twitter %}
+        <a id="sidebar-twitter-link" href="https://twitter.com/{{ site.author.twitter }}" target="_blank" rel="noopener noreferrer" class="nav-item" style="padding: 6px 10px;">
+          <div class="nav-link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg>
+            <span>Twitter</span>
+          </div>
+          <span class="external-arrow">↗</span>
+        </a>
+        {% endif %}
+
+        <button class="cmd-k-hint" data-action="open-cmd" aria-label="Open Command Palette">
+          <span>Search / Commands</span>
+          <span class="shortcut-badge">⌘K</span>
+        </button>
+
+        <button class="color-mixer-sidebar-btn" id="sidebar-color-mixer-btn" aria-label="Open Color Mixer Studio" title="Open Color Mixer (Press M to mix at random)">
+          <div class="nav-link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+            </svg>
+            <span>Color Mixer</span>
+          </div>
+          <span class="shortcut-badge">M</span>
+        </button>
+
+        <div class="theme-toggle-container" role="radiogroup" aria-label="Color Theme Selection">
+          <button class="theme-btn" data-theme="light" role="radio" aria-label="Light mode">Light</button>
+          <button class="theme-btn active" data-theme="dark" role="radio" aria-label="Dark mode">Dark</button>
+          <button class="theme-btn" data-theme="auto" role="radio" aria-label="System auto mode">Auto</button>
+          <div class="theme-glider"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
     <main class="main-wrapper" id="main-content">
       <div class="content-container">
         {{ content }}
@@ -38,17 +191,107 @@
   </div>
 
   <!-- Command Palette Modal -->
-  {% include cmd_palette.html %}
+  <div id="cmd-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-palette-dialog">
+      <div class="cmd-input-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-secondary);">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="cmd-input" class="cmd-input" placeholder="Search posts, commands, or press 1, 2, 3, L, D, M..." autocomplete="off" />
+        <span class="shortcut-badge">ESC</span>
+      </div>
+      <div id="cmd-results" class="cmd-results-list"></div>
+      <div class="cmd-palette-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> select</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
 
-  <!-- Quick-Read Article Modal -->
-  {% include article_modal.html %}
+  <!-- Color Mixer Modal -->
+  <div id="color-mixer-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Color Mixer Studio">
+    <div class="modal-dialog color-mixer-dialog">
+      <div class="modal-header">
+        <div class="modal-header-titles">
+          <div class="mixer-title-row">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mixer-header-icon">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+            </svg>
+            <h3 class="modal-title">Color Mixer Studio</h3>
+          </div>
+          <div class="article-modal-meta">Procedural palette generator & color mixer</div>
+        </div>
+        <div class="modal-header-actions">
+          <button class="modal-close-btn" aria-label="Close dialog">✕</button>
+        </div>
+      </div>
 
-  <!-- Color Mixer Studio Modal -->
-  {% include color_mixer_modal.html %}
+      <div class="modal-body color-mixer-body">
+        <div class="mixer-section">
+          <div class="mixer-section-header-row">
+            <span class="mixer-section-label">Active Color Scheme</span>
+            <span class="mixer-section-sub">6 Core Roles</span>
+          </div>
+          <div class="mixer-swatches-grid" id="mixer-swatches-list"></div>
+        </div>
+
+        <div class="mixer-actions-row">
+          <button id="mixer-randomize-btn" class="mixer-btn mixer-btn-primary" title="Generate random harmonic color mix (M)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+              <circle cx="8" cy="8" r="1.5" fill="currentColor"></circle>
+              <circle cx="16" cy="8" r="1.5" fill="currentColor"></circle>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+              <circle cx="8" cy="16" r="1.5" fill="currentColor"></circle>
+              <circle cx="16" cy="16" r="1.5" fill="currentColor"></circle>
+            </svg>
+            <span>Mix at Random</span>
+            <span class="shortcut-badge">M</span>
+          </button>
+
+          <button id="mixer-reset-btn" class="mixer-btn mixer-btn-secondary" title="Restore default palette">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Reset Default</span>
+          </button>
+
+          <button id="mixer-copy-btn" class="mixer-btn mixer-btn-secondary" title="Copy CSS variables to clipboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy CSS</span>
+          </button>
+        </div>
+
+        <div class="mixer-section">
+          <div class="mixer-section-label">Curated Color Recipes</div>
+          <div class="mixer-presets-grid" id="mixer-presets-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
-  {% include toast.html %}
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="{{ '/assets/js/app.js' | relative_url }}"></script>
+  <!-- Embedded Posts Index for Command Palette Search -->
+  {% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
+  {% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
+  {% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
+  {% assign all_blog_posts = dated_posts | concat: undated_posts %}
+  <script id="posts-index" type="application/json">
+  [{% for post in all_blog_posts %}{"title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"tags":{{ post.tags | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+  </script>
+
+  <script src="{{ '/assets/app.js' | relative_url }}"></script>
 </body>
 </html>

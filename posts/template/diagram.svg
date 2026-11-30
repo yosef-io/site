@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220">
+  <rect width="640" height="220" rx="12" fill="#0f172a"/>
+  <rect x="24" y="24" width="240" height="172" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="44" y="56" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="bold">posts/my-post/</text>
+  <text x="56" y="92" fill="#e2e8f0" font-family="monospace" font-size="13">├── index.md</text>
+  <text x="56" y="122" fill="#4ade80" font-family="monospace" font-size="13">├── diagram.svg</text>
+  <text x="56" y="152" fill="#94a3b8" font-family="monospace" font-size="13">└── cover.png</text>
+  <line x1="276" y1="110" x2="352" y2="110" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,4"/>
+  <polygon points="352,104 366,110 352,116" fill="#38bdf8"/>
+  <rect x="376" y="24" width="240" height="172" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="396" y="56" fill="#4ade80" font-family="monospace" font-size="14" font-weight="bold">/posts/my-post/</text>
+  <text x="408" y="92" fill="#e2e8f0" font-family="monospace" font-size="13">├── index.html</text>
+  <text x="408" y="122" fill="#4ade80" font-family="monospace" font-size="13">├── diagram.svg</text>
+  <text x="408" y="152" fill="#94a3b8" font-family="monospace" font-size="13">└── cover.png</text>
+</svg>

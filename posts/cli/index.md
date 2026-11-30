@@ -30,8 +30,7 @@ a.download = 'media_links.txt';
 a.click();
 ```
 
-
-### Make Video Play speed 5x`
+### Make Video Play speed 5x
 
 **Language:** JavaScript
 
