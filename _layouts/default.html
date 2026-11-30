@@ -284,12 +284,11 @@
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Embedded Posts Index for Command Palette Search -->
-  {% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
-  {% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
-  {% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
-  {% assign all_blog_posts = dated_posts | concat: undated_posts %}
+  {% assign raw_posts = site.pages | where: "layout", "post" %}
+  {% capture raw_keys %}{% for p in raw_posts %}{% unless p.draft %}{% if p.date %}{{ p.date | date: "%Y%m%d%H%M%S" }}{% else %}00000000000000{% endif %}|||{{ p.url }}:::{% endunless %}{% endfor %}{% endcapture %}
+  {% assign sort_keys = raw_keys | split: ":::" | sort | reverse %}
   <script id="posts-index" type="application/json">
-  [{% for post in all_blog_posts %}{"title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"tags":{{ post.tags | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
+  [{% for key in sort_keys %}{% assign post_url = key | split: "|||" | last %}{% assign post = raw_posts | where: "url", post_url | first %}{"title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"tags":{{ post.tags | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
   </script>
 
   <script src="{{ '/assets/app.js' | relative_url }}"></script>

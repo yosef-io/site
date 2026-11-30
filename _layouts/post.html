@@ -1,10 +1,9 @@
 ---
 layout: default
 ---
-{% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
-{% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
-{% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
-{% assign blog_posts = dated_posts | concat: undated_posts %}
+{% assign raw_posts = site.pages | where: "layout", "post" %}
+{% capture raw_keys %}{% for p in raw_posts %}{% unless p.draft %}{% if p.date %}{{ p.date | date: "%Y%m%d%H%M%S" }}{% else %}00000000000000{% endif %}|||{{ p.url }}:::{% endunless %}{% endfor %}{% endcapture %}
+{% assign sort_keys = raw_keys | split: ":::" | sort | reverse %}
 
 {% assign words = content | number_of_words %}
 {% assign auto_mins = words | divided_by: 200 %}
@@ -65,12 +64,19 @@ layout: default
 
     {% assign prev_post = nil %}
     {% assign next_post = nil %}
-    {% for p in blog_posts %}
-      {% if p.url == page.url %}
+    {% for key in sort_keys %}
+      {% assign u = key | split: "|||" | last %}
+      {% if u == page.url %}
         {% assign prev_idx = forloop.index0 | plus: 1 %}
         {% assign next_idx = forloop.index0 | minus: 1 %}
-        {% if prev_idx < blog_posts.size %}{% assign prev_post = blog_posts[prev_idx] %}{% endif %}
-        {% if next_idx >= 0 %}{% assign next_post = blog_posts[next_idx] %}{% endif %}
+        {% if prev_idx < sort_keys.size %}
+          {% assign prev_url = sort_keys[prev_idx] | split: "|||" | last %}
+          {% assign prev_post = raw_posts | where: "url", prev_url | first %}
+        {% endif %}
+        {% if next_idx >= 0 %}
+          {% assign next_url = sort_keys[next_idx] | split: "|||" | last %}
+          {% assign next_post = raw_posts | where: "url", next_url | first %}
+        {% endif %}
       {% endif %}
     {% endfor %}
 

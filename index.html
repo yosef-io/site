@@ -1,10 +1,9 @@
 ---
 layout: default
 ---
-{% assign raw_posts = site.pages | where: "layout", "post" | where_exp: "p", "p.draft != true" %}
-{% assign dated_posts = raw_posts | where_exp: "p", "p.date" | sort: "date" | reverse %}
-{% assign undated_posts = raw_posts | where_exp: "p", "p.date == nil" %}
-{% assign blog_posts = dated_posts | concat: undated_posts %}
+{% assign raw_posts = site.pages | where: "layout", "post" %}
+{% capture raw_keys %}{% for p in raw_posts %}{% unless p.draft %}{% if p.date %}{{ p.date | date: "%Y%m%d%H%M%S" }}{% else %}00000000000000{% endif %}|||{{ p.url }}:::{% endunless %}{% endfor %}{% endcapture %}
+{% assign sort_keys = raw_keys | split: ":::" | sort | reverse %}
 
 <!-- VIEW: HOME -->
 <section id="view-home" class="page-view active" aria-labelledby="home-title">
@@ -105,11 +104,13 @@ layout: default
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
         <span>Notes</span>
       </h3>
-      <span class="section-count">{{ blog_posts.size }} {% if blog_posts.size == 1 %}post{% else %}posts{% endif %}</span>
+      <span class="section-count">{{ sort_keys.size }} {% if sort_keys.size == 1 %}post{% else %}posts{% endif %}</span>
     </div>
 
     <div class="writing-list">
-      {% for post in blog_posts %}
+      {% for key in sort_keys %}
+        {% assign post_url = key | split: "|||" | last %}
+        {% assign post = raw_posts | where: "url", post_url | first %}
         {% assign words = post.content | number_of_words %}
         {% assign mins = words | divided_by: 200 %}
         {% if mins < 1 %}{% assign mins = 1 %}{% endif %}
