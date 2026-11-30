@@ -42,7 +42,7 @@
   try {
     const indexEl = document.getElementById('posts-index');
     if (indexEl) state.posts = JSON.parse(indexEl.textContent) || [];
-  } catch (_) {}
+  } catch (_) { }
 
   // Toast
   function showToast(message) {
@@ -93,7 +93,7 @@
   }
 
   function saveSidebarWidth(width) {
-    try { localStorage.setItem('sidebar-width', width); } catch (_) {}
+    try { localStorage.setItem('sidebar-width', width); } catch (_) { }
   }
 
   function resetSidebarWidth() {
@@ -117,7 +117,7 @@
 
     document.documentElement.classList.toggle('sidebar-hidden', shouldHide);
     document.body.classList.toggle('sidebar-hidden', shouldHide);
-    try { localStorage.setItem('sidebar-hidden', String(shouldHide)); } catch (_) {}
+    try { localStorage.setItem('sidebar-hidden', String(shouldHide)); } catch (_) { }
     if (shouldHide) showToast('Sidebar hidden · Press [ or click icon to show');
   }
 
@@ -137,7 +137,7 @@
       isResizing = false;
       document.body.classList.remove('is-resizing-sidebar');
       el.sidebarResizer.classList.remove('is-active');
-      try { el.sidebarResizer.releasePointerCapture(e.pointerId); } catch (_) {}
+      try { el.sidebarResizer.releasePointerCapture(e.pointerId); } catch (_) { }
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
@@ -150,7 +150,7 @@
       isResizing = true;
       document.body.classList.add('is-resizing-sidebar');
       el.sidebarResizer.classList.add('is-active');
-      try { el.sidebarResizer.setPointerCapture(e.pointerId); } catch (_) {}
+      try { el.sidebarResizer.setPointerCapture(e.pointerId); } catch (_) { }
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
@@ -284,7 +284,7 @@
       document.documentElement.style.setProperty(key, val);
     }
     if (save) {
-      try { localStorage.setItem('mixed-color-palette', JSON.stringify(palette)); } catch (_) {}
+      try { localStorage.setItem('mixed-color-palette', JSON.stringify(palette)); } catch (_) { }
     }
     renderMixerSwatches();
     if (message) showToast(message);
@@ -292,7 +292,7 @@
 
   function resetColorsToDefault(notify = true) {
     PALETTE_KEYS.forEach(prop => document.documentElement.style.removeProperty(prop));
-    try { localStorage.removeItem('mixed-color-palette'); } catch (_) {}
+    try { localStorage.removeItem('mixed-color-palette'); } catch (_) { }
     renderMixerSwatches();
     if (notify) showToast('Restored default color scheme');
   }
@@ -570,11 +570,11 @@
       state.cmdItems = q === ''
         ? allItems
         : allItems.filter(item =>
-            item.label.toLowerCase().includes(q) ||
-            item.type.toLowerCase().includes(q) ||
-            (item.tags && item.tags.toLowerCase().includes(q)) ||
-            item.shortcut.toLowerCase() === q
-          );
+          item.label.toLowerCase().includes(q) ||
+          item.type.toLowerCase().includes(q) ||
+          (item.tags && item.tags.toLowerCase().includes(q)) ||
+          item.shortcut.toLowerCase() === q
+        );
       state.cmdIndex = 0;
       render();
     }
@@ -752,12 +752,12 @@
     const centered = ' '.repeat(pad) + title;
     console.log(
       `%c${border}\n${centered}\n${border}`,
-      'color: #00f0ff; font-weight: bold; font-family: monospace;'
+      'color: #030240ff; font-weight: bold; font-family: monospace;'
     );
   }
 
   function init() {
-    printHeader('DEPLOYMENT STARTED');
+    printHeader('You can Start ;-)');
     applyTheme(state.themeMode);
     initKeyboard();
     initCommandPalette();
